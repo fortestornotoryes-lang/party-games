@@ -1,6 +1,6 @@
 # План переноса Party Games на React Native
 
-> Статус: **все 18 игр перенесены (2026-07-31)** — этапы 0–6 выполнены; этап 7 (полировка) в работе — брендинг и keep-awake сделаны, анимации/производительность остаются. Этап 8 (сборка/публикация) не начат. См. отметки ниже.
+> Статус: **паритет с вебом потерян (аудит 2026-11-01)** — с 2026-10-18 веб ушёл вперёд: 4 новые игры (Crocodile, TwoTruths, WhoAmongUs, Chess) и переделки общих компонентов и игр; план догона — **этап 6Б**. Ранее: все 18 игр перенесены (2026-07-31), этапы 0–6 выполнены; этап 7 (полировка) в работе — брендинг и keep-awake сделаны, анимации/производительность остаются. Этап 8 (сборка/публикация) не начат. См. отметки ниже.
 > Решения зафиксированы с владельцем проекта: **Expo** (managed workflow), **отдельный RN-проект** (веб-версия не является источником общего кода, код копируется и адаптируется), платформы **iOS + Android**, стилизация — **NativeWind**.
 > Уточнение 2026-07-30: RN-проект живёт в папке **`mobile-app/` внутри этого репозитория** (не отдельное репо `party-games-native`) — по явному решению владельца. Из корневого tsconfig папка исключена.
 
@@ -159,6 +159,85 @@ mobile-app/
 - Обе игры используют `features/role-distribution` (FakeArtist) — фича уже была на месте с этапа 5.
 - `tsc` чистый; функциональная проверка рисования (жест → штрих → undo → snapshot) — на устройстве после нативной пересборки.
 
+### Этап 6Б — Догон веб-версии (изменения веба после 2026-10-18)
+
+> Аудит 2026-11-01. Точка синхронизации — коммит **`03055cc`** (2026-10-18): до него веб и RN совпадали, всё, что в `git diff 03055cc HEAD -- src` — **не перенесено** (кроме отмеченного ✅). Объём: 4 новые игры, ~116 файлов неигрового кода, правки во всех 18 играх. Сообщения коммитов неинформативны (одинаковые) — сверять по диффу.
+> Подробные заметки по части пунктов — в `docs/web-*.md` (указаны в скобках). Пункты без ссылки описаны **только здесь**.
+> **Правило, чтобы не разъезжаться снова:** любая правка веба, которую надо повторить в RN, в том же коммите добавляется сюда строкой ⬜ (или в `docs/web-*.md` + строкой-ссылкой сюда).
+
+Объём: S — до часа, M — полдня–день, L — несколько дней.
+
+#### 6Б.0 — Сразу: баги и копирование 1:1 (S, не зависит от остального)
+
+- ⬜ **Баг таймера в Taboo и TabooReverse** (проверено в RN-коде): «Угадали» не ставит таймер на паузу (`handleGuessed` только `setPhase`), а `onTimeUp` не проверяет фазу — таймер дотикивает в Verdict и ставит `timedOut`. В вебе: `pauseTimer()` в `handleGuessed` (оба режима TabooReverse) + guard `if (phase !== Playing) return` в `onTimeUp`.
+- ⬜ Контент 1:1 (RN-файлы равны вебу на `03055cc`): Alias `content.ts` (слов ×2,7), FakeArtist `content.ts` + `extraContent.ts`, JustOne `content.ts` (+~100, убрана «Рыба»), SpyHunt `content.ts` + `extraContent.ts` + `model/spyHuntContent.ts` (`used` → Set).
+- ⬜ `shared/helpers/contentPool.ts` — проверка used через `Set` вместо `includes`.
+- ✅ Alias: доигрывание круга до победы — `getRoundWinner`/`isFinalRound` в `shared/helpers/teams.ts`, `FinalRoundBadge`, `turnsPlayed` в `Team` (2026-11-01, `web-alias-teams.md`).
+
+#### 6Б.1 — Фундамент (блокирует почти всё ниже)
+
+- ⬜ **Таймер на внешнем сторе (M, ломающее API).** Веб: `createTimer` с `subscribe`/`getTimeLeft`, хуки `useTimeLeft`/`useTimerSelect` (`useSyncExternalStore`), компонент `TimerValue` (render-prop — секунды перерисовывают только себя), `useCountdown` возвращает объект `Timer`, `usePersistedTimer` сохраняет через подписку. Секунды больше не в state корня игры. Перевести все RN-игры с таймером (Taboo, TabooReverse, Alias, Bunker, FakeArtist, SpyHunt, MemoRisk, Telestrations, TruthOrDare). Правила — корневой `.claude/memory/gotchas.md`, «Производительность».
+- ⬜ **Звук и конфетти в `feedbackService` (M)** — в RN `playSound`, `celebrate` и `fireworks` до сих пор **пустые заглушки** (`TODO(этап 2/7)`, проверено 2026-11-01); работает только `vibrate`. Нужны бандленные сэмплы через `expo-audio` (включая новые веб-звуки `tick`/`tickUrgent`) и конфетти на Reanimated. Без этого все новые эффекты из 6Б немые. Тик вешается через `timer.subscribe`, не через эффект на `timeLeft` (`web-crocodile.md` в этом месте устарел).
+- ⬜ **`shared/theme/motion.ts` (S)** — пресеты `SPRING`, `PHASE_VARIANTS`, `STAGGER_ITEM`, `CARD_DEAL_VARIANTS`, `SHAKE_X` в терминах moti/reanimated (`web-game-animations.md`).
+- ⬜ **`FitText` + `Typography.Display/Title/Heading` поверх него (M)** — `adjustsFontSizeToFit` + `minimumFontScale` или замер через `onTextLayout`; заменить обрезку имён/слов через `numberOfLines` (`web-ux-fixes.md` W-01…W-03).
+- ⬜ **`PrimaryButton` (S)** — проп `theme` (цвет игры), `min-height` + перенос строк (W-04).
+- ⬜ **Командные хелперы в `shared/helpers/teams.ts` (S)** — `splitIntoGroups`, `getMaxTeams`, `buildTeams`, `movePlayerToNextTeam`, `getExplainer`, карта `TEAM_STYLES`. В вебе они почти дословно продублированы в Alias и Crocodile — в RN вынести один раз.
+
+#### 6Б.2 — Общие экраны и анимированные компоненты
+
+- ⬜ **`PassPhoneCard` — редизайн (M–L)**: колода, смахивание вверх (`Gesture.Pan` + reanimated), кнопка «Взять карту», `deckDepth`, проп `accentColor`; **`badgeColor`/`instruction` удалены** — поправить вызовы в Codenames, Resistance, Millionaire, Telestrations, `features/taboo-pass` (`web-shared-screens-redesign.md`).
+- ⬜ **`SecretWordCard` + `SecretDetail` (M)** — слово видно, только пока палец на карточке; плашка одной ширины. Ключи `common.secretCard`, `peekHint`, `peekRelease`, `passSwipeHint`, `passTakeCard`; удалить `tapTo*`, `spy_hunt.secretRole` (`web-shared-screens-redesign.md`).
+- ⬜ **`features/role-distribution` → `DistributionFlow` (M)** — `bare`, `passAccentColor`, `deckDepth`, единый цвет карточки роли (`web-shared-screens-redesign.md`).
+- ⬜ **`features/team-setup`: `TeamSetupPhase` + `NeonOption` (M–L)** — общий для Alias и Crocodile, через `children` вставляется выбор цели; перелёт игроков (`layoutId`) можно отложить (`web-shared-screens-redesign.md`).
+- ⬜ **`RingTimer` (M)** — доработать существующий `TimerRing.tsx`: перелистывание цифр, «биение» и красный ореол в последние секунды. **`UrgencyVignette` (S)**.
+- ⬜ **`AnimatedNumber` (S), `FlipCard` (S–M, на Android нужен `perspective`), `VictoryHero` (M), `FinalStandings` + `LeaderboardList animated` (M)** (`web-game-animations.md`).
+- ⬜ **`DrawingCanvas` (M)** — проп `timer` вместо `timeLeft`, автоотправка рисунка при обнулении таймера, экспорт с длинной стороной ≤1080 px. Векторная история в Skia-версии уже есть.
+
+#### 6Б.3 — Реестр, меню, настройки
+
+- ⬜ **Иконки игр картинками (M)** — в вебе `icon` в реестре стал строкой-путём (`gameIcons.ts`, `src/assets/game-icons/*.webp`, 23 шт.) вместо `LucideIcon`; используется в `GameMenuCard`, шторке описания `MainMenu`, шапке `Setup`. В RN — `require()` ассетов, поменять тип и все места вызова.
+- ⬜ **Фоны карточек (S)** — новые карты Chess, Corridor, Crocodile, Millionaire, TwoTruths, WhoAmongUs; веб перевёл PNG/JPG в WebP.
+- ⬜ **Сортировка меню по популярности (S)** — `popularity.ts`, ключ `party_app_game_starts`, `recordGameStart` при старте игры из Setup.
+- ⬜ **Своя шкала сложности (S)** — `difficultyLabel`/`difficultyLabels` из `registry.games.<id>.difficulty` (`useLocalizedGame`), подхват в `UniversalGameSettings`, `Setup`, `Settings`. Нужна для «Остроты» в TruthOrDare.
+- ⬜ **Асинхронный `contentService.getWordStats` + хук `useWordStats` (S–M)** — словари через `import()`, расчёт в idle; закрывает TODO в RN-коде.
+
+#### 6Б.4 — Обновление уже перенесённых игр
+
+- ⬜ **TruthOrDare — переработка (M).** Контент разбит на `contents/{truths,dares}/{easy,medium,hard}.ts` (по 150 карточек); сложность = острота (Разогрев/Остро/18+); карточки-шаблоны `{player}`, `{player2}`, `{t:N}`; пул штрафов `contents/penalties.ts` со своим used-ключом. Новые `helpers.ts` (`renderCard`, `playableTemplates`), `constants.ts`, фаза **Penalty**, кнопка «Слиться», счётчик сливов, «Доска позора», `CardFace`, `CardTimer` (Старт → `RingTimer` → «Время!»). 8 новых ключей i18n (`refuse`, `seconds`, `startTimer`, `timeUp`, `penaltyBadge`, `accept`, `shameBoard`, `refusals`), инструкции. Правила текста карточек — корневой `.claude/memory/conventions.md`. Логику и контент копировать 1:1. Зависит от 6Б.1 (таймер, звуки) и 6Б.3 (шкала сложности).
+- ⬜ **Alias — до уровня веба (M + L за свайп).** По порядку:
+  - Setup на `TeamSetupPhase`, 2–4 команды, цвета команд, объясняющий и угадывающие на экране хода (`web-alias-teams.md`).
+  - **Разбор слов на RoundEnd**: поле сессии `roundWords: {word, result: -1|0|1}[]`, переключатели «Пропуск/Угадано» по каждому слову, пересчёт счёта (`correctRoundWord`), ключи `roundWords`, `reviewHint`, `noRoundWords` (нигде больше не описано).
+  - **Свайп карточки слова** `SwipeWordCard` (`SWIPE_OFFSET=110`, `SWIPE_VELOCITY=600`, штампы, колода, «+1/−1», ключ `swipeHint`) — L.
+  - `RingTimer` + `UrgencyVignette`, анимации Start/GameOver, `VictoryHero`, `FitText` для слова.
+- ⬜ **FakeArtist (M)** — раздача ролей на `SecretWordCard`; новый ход сразу сбрасывает таймер на полное время, отсчёт стартует, когда художник готов (сверить с RN-условием `timerActive`).
+- ⬜ **SpyHunt (M)** — раздача ролей на `SecretWordCard` (один цвет для всех ролей); часы `SpyClock` на `useTimeLeft`.
+- ⬜ **Telestrations (M)** — экран Start на `SecretWordCard` (убрать `wordRevealed` и кнопку «Показать слово»); `timer` в `DrawingCanvas`/`TelestrationsGuess`; safe-area внизу галереи.
+- ⬜ **FitText и перенос имён вместо обрезки (по S на игру):** Bunker, Codenames (слова в сетке 5×5, `minFontSize` 7, плотнее отступы), ConnectFour (Scoreboard, GameOverBanner), Corridor (+ плашка «ход» под «стен осталось»), Decrypto, JustOne (+ колонка имени `w-24`, поля ввода выше), MemoRisk, Resistance, Taboo, TabooReverse, Wavelength.
+- Mafia, Millionaire — правки только веб-специфичные (`h-dvh`, CSS-анимации); переносить нечего, кроме нового API `PassPhoneCard`.
+
+#### 6Б.5 — Новые игры (пока только веб)
+
+Порядок: сначала Crocodile (переиспользует team-setup и командные хелперы Alias), затем две простые игры, Chess последним.
+
+- ⬜ **Crocodile (L)** (`web-crocodile.md`) — 6 фаз, цель партии `TARGET_SCORES`, по 3 слова (по одному на сложность: 1/2/3 очка, 60/90/120 с), замена всех трёх слов за −1, раздельные used-пулы по сложностям (`poolGameId`), доигрывание круга (хелперы в RN уже есть), неоновые плиты выбора слова, `FlipCard`, тряска и конфетти на RoundEnd, звуки `tick`/`tickUrgent`.
+- ⬜ **TwoTruths + WhoAmongUs (M на обе)** (`web-two-truths-who-among-us.md` — **устарел**, см. 6Б.7). Логика простая, но нужны `FlipCard`, `AnimatedNumber`, `VictoryHero`, `RingTimer`, `UrgencyVignette`, `FinalStandings`. WhoAmongUs: раунды без лимита, кнопка «Завершить», голосовать за себя можно, 440 вопросов. TwoTruths: экрана передачи перед каждым голосом больше нет.
+- ⬜ **Chess (M; L с drag и SVG-фигурами)** — нигде больше не описан. Свой движок на TS (`engine.ts`: FEN, рокировка, взятие на проходе, превращение, alpha-beta, повторения) переносится 1:1 вместе с тестом `npm run test:chess`. Режимы classic/local/training, глубина 2/3/4. Доска — сетка 8×8 из `Pressable`, фигуры Unicode-глифами (проверить отрисовку на Android/iOS, возможно заменить на SVG). **Web Worker в RN нет**: разбор партии (глубина 3) и ход компьютера на глубине 4 резать на чанки (`InteractionManager`/`setTimeout`) или вынести в `react-native-worklets`, иначе подвиснет JS-поток. Свой CSS (`ChessGame.css`) переписать на NativeWind + linear-gradient. Мелкое расхождение в вебе: `analysisNote` говорит «глубина 4», worker считает на 3.
+- Для каждой игры: `GameKey`, реестр, иконка и фон карточки, i18n-неймспейс + `registry.games.*`, инструкции ru/en, `GAME_COMPONENTS`, `contentService.WORD_POOLS`.
+
+#### 6Б.6 — Не переносить (только веб)
+
+`h-dvh`/`min-h-dvh`, отказ от `backdrop-blur`, `transition-all` → список свойств, конфетти в Web Worker (OffscreenCanvas), coalesced pointer events и `exportCanvasImage` в `useCanvasSurface`, CSS-анимации Millionaire, отложенная запись `sessionService` (в RN MMKV синхронный; кэш распарсенного JSON — по желанию), lint-чистка зависимостей хуков. Перф-рефакторинг (`memo` у `GameHeader`/`GameMenuCard`/`PlayerRow`, мемоизация `GameSettingsContext`, `TimerBar` на `scaleX`) — по желанию, при профилировании (этап 7).
+
+#### 6Б.7 — Долги по документации веба
+
+- ⬜ `web-two-truths-who-among-us.md` устарел (описывает `37c71f2`): нет безлимитных раундов, голосования за себя и ручного завершения WhoAmongUs, 440 вопросов вместо 40, фаз в `phases/`, `getRevealDelays`, удаления экрана передачи у TwoTruths; неверно утверждает, что нет конфетти и вибрации; список пропсов `PassPhoneCard` устарел.
+- ⬜ `web-game-animations.md`: абзац про RoundEnd Alias («счёт от нуля, волны») не соответствует коду — там список разбора слов.
+- ⬜ `web-crocodile.md`: тик идёт через `timer.subscribe`, а не `useEffect`.
+
+**Порядок:** 6Б.0 → 6Б.1 → 6Б.2 (по мере надобности игр) → 6Б.3 → 6Б.4 → 6Б.5. Ориентировочно 2–3 недели работы; 6Б.0 — один заход.
+
+**Готово, когда:** все 22 игры есть в RN, `git diff 03055cc HEAD -- src` разобран полностью, точка синхронизации перенесена на новый коммит.
+
 ### Этап 7 — Полировка
 
 - ✅ **Иконка/splash/название — сделано (2026-07-31).** Реального лого у RN-проекта не было — вместо генерации нового бренда переиспользован существующий веб-брендинг: `../public/icon.svg` (SVG-контроллер, `#10b981`, тёмный радиальный фон) растеризован через `sharp` (`mobile-app/scripts/generateAppIcons.mjs`, разовый скрипт — перезапускать при правке логотипа) в полный набор: `icon.png` 1024×1024 (iOS + web favicon-источник), `android-icon-foreground/monochrome.png` (только глиф без фона, для adaptive icon), `splash-icon.png` (глиф на фирменном фоне сплэша). `app.json`: `name` → «Party Hub» (совпадает с веб `<title>` и `bundleIdentifier` `com.partyhub.mobile`), `userInterfaceStyle: "dark"` (приложение принципиально без светлой темы), splash/adaptive-icon фон — `#0b0915`/`#060807` (тёмный бренд-фон вместо дефолтного Expo-синего). Заодно удалены неиспользуемые scaffold-ассеты (`react-logo*`, `tutorial-web.png`, `expo-badge*`, `expo-logo.png`, `logo-glow.png`, `assets/expo.icon` — дефолтная иконка шаблона `create-expo-app`).
@@ -196,7 +275,8 @@ mobile-app/
 1. **M1 «Каркас»** — конец этапа 3: приложение с меню и настройками, без игр
 2. **M2 «Играбельно»** — конец этапа 4: 3 игры проходятся целиком на устройстве
 3. ✅ **M3 «Паритет»** — конец этапа 6: все 18 игр (2026-07-31)
-4. **M4 «В сторах»** — конец этапа 8
+4. **M3Б «Снова паритет»** — конец этапа 6Б: 22 игры, веб-изменения после `03055cc` перенесены
+5. **M4 «В сторах»** — конец этапа 8
 
 ## 9. Соглашения, которые переезжают как есть
 

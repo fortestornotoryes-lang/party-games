@@ -38,7 +38,9 @@ src/
 - `src/entities/game/instructions.ts` — инструкции ru + en, выбор через `getGameInstructions(gameKey, lang)`
 - `src/pages/game/GamePlayRoute.tsx` — lazy-импорты + `GAME_COMPONENTS`: все игры рендерятся одним маппингом с общим контрактом `GameComponentProps` (`entities/game/types.ts`) — `playerNames`, `onBack` + опциональные `onRestart` (Bunker), `initialDifficulty` (Telestrations); особых веток нет
 
-## Перенос на React Native (все 18 игр перенесены, этап 7 в работе)
+## Перенос на React Native (паритет потерян — догон по этапу 6Б)
+
+**Аудит 2026-11-01:** RN совпадал с вебом до коммита `03055cc` (2026-10-18); всё веб-изменённое после — не перенесено (4 новые игры, переделки общих компонентов и игр). Чеклист догона — `docs/react-native-migration.md`, **этап 6Б**. **Правило:** любая правка веба, которую надо повторить в RN, в том же ходе добавляется строкой ⬜ в этап 6Б (или в `docs/web-*.md` + ссылка оттуда). Сообщения коммитов в репо неинформативны — по ним дрейф не отследить.
 
 Детальный план и полная история по партиям — `docs/react-native-migration.md`. RN-проект — папка **`mobile-app/` внутри этого репо** (решение 2026-07-30). Стек: Expo SDK 57 + expo-router + NativeWind v4 + MMKV + moti + `@shopify/react-native-skia` (рисование) + `react-native-gesture-handler`/`reanimated` (жесты, доски).
 
@@ -75,4 +77,4 @@ src/
 6. Lazy-импорт + запись в `GAME_COMPONENTS` в `GamePlayRoute.tsx`
 7. Персистенция партии через `usePersistedState` (см. conventions.md), контент через пул-хелперы
 
-_Ревизия: 2026-10-25_
+_Ревизия: 2026-11-01_
