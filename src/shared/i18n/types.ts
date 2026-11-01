@@ -415,6 +415,8 @@ export interface AliasTranslations {
   teamYellow: string; // "Жёлтые"
   yourTurn: string; // "Твой черёд!"
   startRound: string; // "НАЧАТЬ РАУНД"
+  finalRound: string; // "Решающий круг" — цель достигнута, круг доигрывается
+  finalRoundHint: string;
   setupTitle: string; // "Составы команд"
   teamsCount: string; // "Количество команд"
   shuffleTeams: string; // "Перемешать"
@@ -492,6 +494,8 @@ export interface CrocodileTranslations {
   explains: string; // "Объясняет"
   guessers: string; // "Угадывают"
   toWords: string; // "ВЫБРАТЬ СЛОВО"
+  finalRound: string; // "Решающий круг" — цель достигнута, круг доигрывается
+  finalRoundHint: string;
   chooseWord: string; // "Выбери слово"
   chooseHint: string; // "Экран видит только объясняющий. Время пойдёт после выбора."
   levelEasy: string; // "Легко"

@@ -22,6 +22,7 @@ import {
 } from '@/games/AliasGame/constants.ts';
 import { GameHeader } from '@/shared/components/GameHeader';
 import { pickRandom } from '@/shared/helpers/random';
+import { getRoundWinner } from '@/shared/helpers/teams';
 import { usePersistedState, usePersistedTimer } from '@/shared/hooks/usePersistedState';
 import { useTimer } from '@/shared/hooks/useTimer';
 import { useTranslation } from '@/shared/i18n';
@@ -125,7 +126,11 @@ export const AliasGame: React.FC<AliasGameProps> = ({ playerNames, onBack }) => 
         : t
     );
     setTeams(updatedTeams);
-    if (updatedTeams[currentTeamIdx].score >= WIN_SCORE) {
+    // Победа проверяется только в конце круга — у всех команд поровну ходов.
+    const winnerIdx = getRoundWinner(updatedTeams, WIN_SCORE);
+    if (winnerIdx !== null) {
+      // GameOver и конфетти берут победителя из currentTeamIdx.
+      setCurrentTeamIdx(winnerIdx);
       setPhase(AliasPhase.GameOver);
     } else {
       setCurrentTeamIdx((i) => (i + 1) % teams.length);

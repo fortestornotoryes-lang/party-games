@@ -22,6 +22,7 @@ import { CrocodilePhase } from './types';
 
 import { GameKey } from '@/entities/game/types';
 import { GameHeader } from '@/shared/components/GameHeader';
+import { getRoundWinner } from '@/shared/helpers/teams';
 import { usePersistedState, usePersistedTimer } from '@/shared/hooks/usePersistedState';
 import { useTimer } from '@/shared/hooks/useTimer';
 import { useTranslation } from '@/shared/i18n';
@@ -151,7 +152,11 @@ export const CrocodileGame: React.FC<CrocodileGameProps> = ({ playerNames, onBac
     const points = guessed && chosen ? CROCODILE_LEVELS[chosen.difficulty].points : 0;
     const updatedTeams = finishTurn(teams, currentTeamIdx, points);
     setTeams(updatedTeams);
-    if (updatedTeams[currentTeamIdx].score >= targetScore) {
+    // Победа проверяется только в конце круга — у всех команд поровну ходов.
+    const winnerIdx = getRoundWinner(updatedTeams, targetScore);
+    if (winnerIdx !== null) {
+      // GameOver и конфетти берут победителя из currentTeamIdx.
+      setCurrentTeamIdx(winnerIdx);
       setPhase(CrocodilePhase.GameOver);
     } else {
       setCurrentTeamIdx((i) => (i + 1) % teams.length);

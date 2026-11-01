@@ -6,8 +6,10 @@ import { TEAM_NAME_KEY, TEAM_STYLES } from '../constants';
 import { getExplainer } from '../helpers';
 import type { Team } from '../types';
 
+import { FinalRoundBadge } from '@/shared/components/FinalRoundBadge';
 import { PrimaryButton } from '@/shared/components/PrimaryButton';
 import { Typography } from '@/shared/components/Typography';
+import { isFinalRound } from '@/shared/helpers/teams';
 import { useTranslation } from '@/shared/i18n';
 import { NS } from '@/shared/i18n/keys';
 import { rgba } from '@/shared/theme/colors';
@@ -50,6 +52,12 @@ export const StartPhase: React.FC<StartPhaseProps> = ({
       className="flex h-full flex-col gap-5 overflow-y-auto p-6"
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-5 perspective-distant">
+        {isFinalRound(teams, targetScore) && (
+          <FinalRoundBadge
+            title={t(`${NS.CROCODILE}.finalRound`)}
+            hint={t(`${NS.CROCODILE}.finalRoundHint`)}
+          />
+        )}
         <motion.div
           variants={CARD_DEAL_VARIANTS}
           className={`rounded-premium-xl relative flex w-full max-w-[280px] flex-col items-center overflow-hidden border-2 px-6 py-6 ${style.card}`}

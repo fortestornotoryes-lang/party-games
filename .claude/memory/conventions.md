@@ -36,6 +36,10 @@ export type Difficulty = (typeof DIFFICULTY)[keyof typeof DIFFICULTY];
 - **Правда или Действие**: сложность = острота (easy «Разогрев» / medium «Остро» / hard «18+»). Карточки — шаблоны: `{player}`/`{player2}` (случайные другие игроки; карточки с `{player2}` отфильтровываются при <3 игроках), `{t:N}` (таймер, N ∈ 10/15/20/30/45/60/90/120). Подстановка — `renderCard` в `TruthOrDareGame/helpers.ts`. Правила текста: имя **только в именительном падеже** (не склоняется), **без родовых форм** про игроков (пол неизвестен: «было такое, что ты…», «этот человек»), физический контакт в 18+ — только «с тем, кто согласится». Штрафы за слив — отдельный пул `contents/penalties.ts` со своим used-ключом (`PENALTY_POOL_ID`).
 - Свои подписи шкалы сложности игры: `registry.games.<id>.difficulty.{label, options}` в словарях → `difficultyLabel`/`difficultyLabels` из `useLocalizedGame` (Setup и UniversalGameSettings подхватывают сами).
 
+## Командные игры «до N очков» (Алиас, Крокодил)
+
+Победа проверяется **только в конце круга** — `getRoundWinner(teams, target)` из `shared/helpers/teams.ts` (все команды сыграли поровну `turnsPlayed`, единственный лидер ≥ цели; ничья у лидеров → ещё полный круг всеми). Не проверять `score >= target` сразу после хода. Пока круг решающий — `FinalRoundBadge` на экране хода. В новой командной игре на очки — тот же хелпер и поле `turnsPlayed`.
+
 ## Эффекты (звук / вибрация / конфетти)
 
 Только через `feedbackService` (`shared/services/`): `playSound`, `vibrate` (паттерны `VIBRATE`), `celebrate(preset, overrides?)` (пресеты `CONFETTI`), `fireworks(colors?)` (возвращает cancel — вернуть из useEffect). Не импортировать `canvas-confetti` напрямую и не проверять `settings.visualEffects` в callsite'ах — сервис делает это сам.
@@ -49,4 +53,4 @@ export type Difficulty = (typeof DIFFICULTY)[keyof typeof DIFFICULTY];
 - Инструкции игр: `GAME_INSTRUCTIONS` (ru) + `GAME_INSTRUCTIONS_EN` в `entities/game/instructions.ts`, выбор — `getGameInstructions(gameKey, lang)`.
 - **Не переводится намеренно**: контент-пулы (слова/вопросы/персонажи Бункера — русский игровой контент), `debug/BunkerBalanceView`, секция «Язык / Language» (двуязычная по дизайну), комментарии в коде.
 
-_Ревизия: 2026-10-31_
+_Ревизия: 2026-11-01_

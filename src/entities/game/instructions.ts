@@ -126,7 +126,8 @@ export const GAME_INSTRUCTIONS: GameInstructionsMap = {
     },
     {
       title: 'Победа',
-      content: 'Выигрывает первая команда, набравшая выбранное число очков.',
+      content:
+        'Когда команда набирает выбранное число очков, круг доигрывается до конца — у всех команд должно быть поровну ходов. Побеждает команда с наибольшим счётом; при ничьей играется ещё один круг.',
     },
   ],
   [GameKey.Alias]: [
@@ -148,7 +149,7 @@ export const GAME_INSTRUCTIONS: GameInstructionsMap = {
     {
       title: 'Победа',
       content:
-        'Игра идет до достижения лимита очков (например, 50). Побеждает команда, первой набравшая нужное количество.',
+        'Игра идёт до лимита очков. Когда команда его набирает, круг доигрывается до конца — у всех команд должно быть поровну ходов. Побеждает команда с наибольшим счётом; при ничьей играется ещё один круг.',
     },
   ],
   [GameKey.JustOne]: [
@@ -557,7 +558,8 @@ export const GAME_INSTRUCTIONS_EN: GameInstructionsMap = {
     },
     {
       title: 'Victory',
-      content: 'The first team to reach the chosen score wins.',
+      content:
+        'Once a team reaches the chosen score, the round is played to the end so every team gets the same number of turns. The highest score wins; on a tie, one more round is played.',
     },
   ],
   [GameKey.Alias]: [
@@ -578,7 +580,8 @@ export const GAME_INSTRUCTIONS_EN: GameInstructionsMap = {
     },
     {
       title: 'Victory',
-      content: 'Play until the point limit (e.g. 50). The first team to reach it wins.',
+      content:
+        'Play until the point limit. Once a team reaches it, the round is played to the end so every team gets the same number of turns. The highest score wins; on a tie, one more round is played.',
     },
   ],
   [GameKey.JustOne]: [
