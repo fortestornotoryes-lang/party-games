@@ -402,6 +402,8 @@ export interface AliasTranslations {
   teamBlue: string; // "Синие"
   yourTurn: string; // "Твой черёд!"
   startRound: string; // "НАЧАТЬ РАУНД"
+  finalRound: string; // "Решающий круг" — цель достигнута, круг доигрывается
+  finalRoundHint: string;
   explainWord: string; // "Объясни слово"
   scoreLabel: string; // "Очки"
   guessed: string; // "Угадано"

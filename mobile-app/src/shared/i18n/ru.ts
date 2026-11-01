@@ -594,6 +594,8 @@ export const ru: Translations = {
     teamBlue: 'Синие',
     yourTurn: 'Твой черёд!',
     startRound: 'НАЧАТЬ РАУНД',
+    finalRound: 'Решающий круг',
+    finalRoundHint: 'Цель достигнута — победитель определится в конце круга',
     explainWord: 'Объясни слово',
     scoreLabel: 'Очки',
     guessed: 'Угадано',

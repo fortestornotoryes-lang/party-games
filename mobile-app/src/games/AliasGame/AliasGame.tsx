@@ -17,7 +17,7 @@ import { GameKey } from '@/entities/game/types';
 import { ALIAS_DIFFICULTY_CONFIG, WIN_SCORE } from '@/games/AliasGame/constants';
 import { GameHeader } from '@/shared/components/GameHeader';
 import { pickRandom, shuffle } from '@/shared/helpers/random';
-import { splitInHalf } from '@/shared/helpers/teams';
+import { getRoundWinner, splitInHalf } from '@/shared/helpers/teams';
 import { useGameInit } from '@/shared/hooks/useGameInit';
 import { usePersistedState, usePersistedTimer } from '@/shared/hooks/usePersistedState';
 import { useTimer } from '@/shared/hooks/useTimer';
@@ -69,8 +69,8 @@ export const AliasGame: React.FC<AliasGameProps> = ({ playerNames, onBack }) => 
     () => {
       const [teamA, teamB] = splitInHalf(shuffle(playerNames));
       setTeams([
-        { color: TEAM_COLORS[0], players: teamA, score: 0 },
-        { color: TEAM_COLORS[1], players: teamB, score: 0 },
+        { color: TEAM_COLORS[0], players: teamA, score: 0, turnsPlayed: 0 },
+        { color: TEAM_COLORS[1], players: teamB, score: 0, turnsPlayed: 0 },
       ]);
     },
     [playerNames]
@@ -111,10 +111,16 @@ export const AliasGame: React.FC<AliasGameProps> = ({ playerNames, onBack }) => 
 
   const finishRound = () => {
     const updatedTeams = teams.map((t, i) =>
-      i === currentTeamIdx ? { ...t, score: t.score + roundScore } : t
+      i === currentTeamIdx
+        ? { ...t, score: t.score + roundScore, turnsPlayed: (t.turnsPlayed ?? 0) + 1 }
+        : t
     );
     setTeams(updatedTeams);
-    if (updatedTeams[currentTeamIdx].score >= WIN_SCORE) {
+    // Победа проверяется только в конце круга — у всех команд поровну ходов.
+    const winnerIdx = getRoundWinner(updatedTeams, WIN_SCORE);
+    if (winnerIdx !== null) {
+      // GameOver и конфетти берут победителя из currentTeamIdx.
+      setCurrentTeamIdx(winnerIdx);
       setPhase(AliasPhase.GameOver);
     } else {
       setCurrentTeamIdx((i) => (i + 1) % teams.length);

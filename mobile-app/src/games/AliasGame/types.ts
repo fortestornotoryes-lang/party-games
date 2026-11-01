@@ -11,4 +11,6 @@ export interface Team {
   players: string[];
   score: number;
   color: 'red' | 'blue';
+  /** Сколько раундов сыграла команда — по нему определяется конец круга (в старых сессиях нет). */
+  turnsPlayed?: number;
 }

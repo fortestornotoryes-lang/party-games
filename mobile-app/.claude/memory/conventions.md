@@ -39,6 +39,10 @@ export type Difficulty = (typeof DIFFICULTY)[keyof typeof DIFFICULTY];
 - Контент игры — `content.ts` или `contents/` в папке игры, разбит по `Difficulty`
 - Файлы с чистой логикой/контентом переносятся из веба 1:1 — пока веб жив, правки контента дублировать в оба проекта
 
+## Командные игры «до N очков» (Alias)
+
+Победа проверяется **только в конце круга** — `getRoundWinner(teams, target)` из `shared/helpers/teams.ts` (копия веба 1:1): все команды сыграли поровну `turnsPlayed`, побеждает единственный лидер ≥ цели, при ничьей — ещё полный круг. Не проверять `score >= target` сразу после хода. Пока круг решающий — `FinalRoundBadge` на экране хода.
+
 ## Эффекты (звук / вибрация / конфетти)
 
 Только через `feedbackService` (`shared/services/`, внутри — `expo-haptics` для вибрации): `playSound`,
@@ -55,4 +59,4 @@ export type Difficulty = (typeof DIFFICULTY)[keyof typeof DIFFICULTY];
 - Инструкции игр: `GAME_INSTRUCTIONS` (ru) + `GAME_INSTRUCTIONS_EN` в `entities/game/instructions.ts`, выбор — `getGameInstructions(gameKey, lang)`.
 - Не переводится намеренно: контент-пулы (слова/вопросы/персонажи Бункера — русский игровой контент), секция «Язык / Language» (двуязычная по дизайну), комментарии в коде.
 
-_Ревизия: 2026-08-16_
+_Ревизия: 2026-11-01_

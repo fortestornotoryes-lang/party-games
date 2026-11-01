@@ -6,8 +6,10 @@ import { View } from 'react-native';
 import type { Team } from '../types';
 
 import { TROPHY_THRESHOLD, WIN_SCORE } from '@/games/AliasGame/constants';
+import { FinalRoundBadge } from '@/shared/components/FinalRoundBadge';
 import { PrimaryButton } from '@/shared/components/PrimaryButton';
 import { Typography } from '@/shared/components/Typography';
+import { isFinalRound } from '@/shared/helpers/teams';
 import { useTranslation } from '@/shared/i18n';
 import { NS } from '@/shared/i18n/keys';
 import { rgba } from '@/shared/theme/colors';
@@ -39,6 +41,12 @@ export const StartPhase: React.FC<StartPhaseProps> = ({ teams, currentTeamIdx, o
       className="flex-1 gap-5 p-6"
     >
       <View className="flex-1 items-center justify-center gap-5">
+        {isFinalRound(teams, WIN_SCORE) && (
+          <FinalRoundBadge
+            title={t(`${NS.ALIAS}.finalRound`)}
+            hint={t(`${NS.ALIAS}.finalRoundHint`)}
+          />
+        )}
         <MotiView
           from={{ scale: 0.82 }}
           animate={{ scale: 1 }}

@@ -594,6 +594,8 @@ export const en: Translations = {
     teamBlue: 'Blue',
     yourTurn: 'Your turn!',
     startRound: 'START ROUND',
+    finalRound: 'Final round',
+    finalRoundHint: 'Target reached — the winner is decided at the end of the round',
     explainWord: 'Explain the word',
     scoreLabel: 'Score',
     guessed: 'Guessed',
