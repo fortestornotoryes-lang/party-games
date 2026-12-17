@@ -15,6 +15,11 @@ const SpyHuntGame = lazy(() =>
 const ChessGame = lazy(() =>
   import('@/games/ChessGame/ChessGame').then((m) => ({ default: m.ChessGame }))
 );
+const ChessOpeningsGame = lazy(() =>
+  import('@/games/ChessOpeningsGame/ChessOpeningsGame').then((m) => ({
+    default: m.ChessOpeningsGame,
+  }))
+);
 const AliasGame = lazy(() =>
   import('@/games/AliasGame/AliasGame').then((m) => ({ default: m.AliasGame }))
 );
@@ -84,6 +89,7 @@ const WhoAmongUsGame = lazy(() =>
 // initialDifficulty — Telestrations, остальные — playerNames + onBack).
 const GAME_COMPONENTS: Record<GameKey, ComponentType<GameComponentProps>> = {
   [GameKey.Chess]: ChessGame,
+  [GameKey.ChessOpenings]: ChessOpeningsGame,
   [GameKey.Spy]: SpyHuntGame,
   [GameKey.Bunker]: BunkerGame,
   [GameKey.Telestrations]: TelestrationsGame,

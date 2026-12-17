@@ -29,6 +29,8 @@ interface SetupProps {
   maxPlayers?: number;
   /** Свои подписи уровней сложности (напр. острота) — иначе общие */
   difficultyLabels?: Readonly<Record<Difficulty, string>>;
+  /** false — у игры нет сложности, бейдж в шапке не показывается */
+  hasDifficulty?: boolean;
   children?: React.ReactNode;
 }
 
@@ -49,6 +51,7 @@ export const Setup: React.FC<SetupProps> = ({
   minPlayers,
   maxPlayers = 12,
   difficultyLabels,
+  hasDifficulty = true,
   children,
 }) => {
   const { difficulty } = useGameSettings();
@@ -149,11 +152,13 @@ export const Setup: React.FC<SetupProps> = ({
                   {subtitle}
                 </span>
               </div>
-              <div
-                className={`rounded-premium-sm glass-card text-tag font-display border-none px-4 py-1.5 font-black tracking-[0.2em] uppercase italic ${difficulty === DIFFICULTY.EASY ? 'text-premium-green' : difficulty === DIFFICULTY.MEDIUM ? 'text-premium-sky' : 'text-premium-red'}`}
-              >
-                {difficultyLabels?.[difficulty] ?? t(`common.difficultyShort.${difficulty}`)}
-              </div>
+              {hasDifficulty && (
+                <div
+                  className={`rounded-premium-sm glass-card text-tag font-display border-none px-4 py-1.5 font-black tracking-[0.2em] uppercase italic ${difficulty === DIFFICULTY.EASY ? 'text-premium-green' : difficulty === DIFFICULTY.MEDIUM ? 'text-premium-sky' : 'text-premium-red'}`}
+                >
+                  {difficultyLabels?.[difficulty] ?? t(`common.difficultyShort.${difficulty}`)}
+                </div>
+              )}
             </div>
           </div>
         </div>

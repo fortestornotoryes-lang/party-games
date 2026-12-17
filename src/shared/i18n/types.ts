@@ -840,6 +840,44 @@ export interface MemoRiskTranslations {
  * Корневой тип переводов.
  * При добавлении новой игры — добавь её namespace сюда (optional).
  */
+export interface ChessOpeningsTranslations {
+  subtitle: string;
+  progress: string; // "Освоено {{done}} из {{total}}"
+  filters: Record<'all' | 'gambit' | 'opening', string>;
+  randomUnmastered: string;
+  sideWhite: string;
+  sideBlack: string;
+  movesCount: string; // "Ходов: {{n}}"
+  attempts: string; // "Попыток: {{n}}"
+  bestScore: string; // "Рекорд: {{n}} ош."
+  mastered: string;
+  study: string;
+  train: string;
+  idea: string;
+  startPosition: string;
+  toList: string;
+  yourMove: string;
+  opponentMove: string;
+  lineComplete: string;
+  wrongMove: string;
+  hint: string;
+  hintMove: string; // "Ход {{move}}: {{from}} → {{to}}"
+  finale: string;
+  mistakes: string;
+  hints: string;
+  moveOf: string; // "Ход {{n}} из {{total}}"
+  restart: string;
+  resultPerfect: string;
+  resultDone: string;
+  resultTip: string;
+  retry: string;
+  nextOpening: string;
+  navFirst: string;
+  navPrev: string;
+  navNext: string;
+  navLast: string;
+}
+
 export interface Translations {
   common: CommonTranslations;
   menu: MenuTranslations;
@@ -866,6 +904,7 @@ export interface Translations {
   crocodile?: CrocodileTranslations;
   two_truths?: TwoTruthsTranslations;
   who_among_us?: WhoAmongUsTranslations;
+  chess_openings?: ChessOpeningsTranslations;
 
   // Игры добавляются инкрементально по мере запуска /i18n-game <gameKey>
   [gameKey: string]:
@@ -895,5 +934,6 @@ export interface Translations {
     | CrocodileTranslations
     | TwoTruthsTranslations
     | WhoAmongUsTranslations
+    | ChessOpeningsTranslations
     | undefined;
 }

@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   CUSTOM_KEYED: 'party_app_custom_keyed',
   SETTINGS: 'party_app_settings',
   HISTORY: 'party_app_history',
+  PROGRESS: 'party_app_progress',
 };
 
 // Partial: данные из localStorage — ключа игры может не быть
@@ -217,5 +218,13 @@ export const storageService = {
   saveGameConfigAsync: async <T>(gameId: string, config: T): Promise<void> => {
     await Promise.resolve();
     storageService.saveGameConfig(gameId, config);
+  },
+
+  // Долгосрочный прогресс игры (тренажёры): живёт между партиями, Setup его не сбрасывает
+  getGameProgress: <T>(gameId: string, fallback: T): T => {
+    return readJson<T>(`${STORAGE_KEYS.PROGRESS}_${gameId}`, fallback);
+  },
+  saveGameProgress: <T>(gameId: string, progress: T) => {
+    writeJson(`${STORAGE_KEYS.PROGRESS}_${gameId}`, progress);
   },
 };

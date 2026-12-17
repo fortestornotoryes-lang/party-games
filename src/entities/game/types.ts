@@ -26,6 +26,7 @@ export const GameKey = {
   TwoTruths: 'two_truths',
   WhoAmongUs: 'who_among_us',
   Chess: 'chess',
+  ChessOpenings: 'chess_openings',
 } as const;
 
 export type GameKey = (typeof GameKey)[keyof typeof GameKey];

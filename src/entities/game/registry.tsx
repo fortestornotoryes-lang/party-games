@@ -379,5 +379,16 @@ export const GAMES_REGISTRY: GamesRegistryMap = {
       { id: CHESS_MODES.TRAINING, icon: Lightbulb },
     ],
   },
+  [GameKey.ChessOpenings]: {
+    id: GameKey.ChessOpenings,
+    icon: ChessIcon,
+    theme: 'orange',
+    players: '1',
+    minPlayers: 1,
+    maxPlayers: 1,
+    backgroundImage: ChessCardImage,
+    // Сложности и режимов нет: дебют и формат (изучение / тренировка) выбираются в самой игре
+    hasDifficulty: false,
+  },
 
 } as const;

@@ -66,6 +66,7 @@ export function GameSetupRoute() {
       minPlayers={config.minPlayers}
       maxPlayers={config.maxPlayers}
       difficultyLabels={config.difficultyLabels}
+      hasDifficulty={config.hasDifficulty !== false}
     >
       <UniversalGameSettings
         difficulty={difficulty}

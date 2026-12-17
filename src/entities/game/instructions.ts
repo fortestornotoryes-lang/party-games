@@ -9,6 +9,28 @@ import type { Lang } from '@/shared/i18n/types';
  * выбор по языку — getGameInstructions(gameKey, lang).
  */
 export const GAME_INSTRUCTIONS: GameInstructionsMap = {
+  [GameKey.ChessOpenings]: [
+    {
+      title: 'Суть',
+      content:
+        'Тренажёр 50 популярных гамбитов и дебютов. Выберите линию из списка или нажмите «Случайный неосвоенный».',
+    },
+    {
+      title: 'Изучение',
+      content:
+        'Листайте ходы линии вперёд и назад. Для каждого дебюта есть главная идея, для каждого хода — короткое пояснение.',
+    },
+    {
+      title: 'Тренировка',
+      content:
+        'Вы играете за сторону дебюта: гамбиты белых — за белых, защиты — за чёрных. Соперник отвечает книжными ходами. Неверный ход не принимается. Подсказка показывает весь ход — какой фигурой и куда; после двух ошибок она появляется сама. Каждая линия заканчивается вашим ходом и итогом: что дал дебют.',
+    },
+    {
+      title: 'Прогресс',
+      content:
+        'Пройдите линию без ошибок и подсказок, чтобы отметить дебют освоенным. Прогресс сохраняется на устройстве.',
+    },
+  ],
   [GameKey.Chess]: [
     { title: 'Ходы', content: 'Выберите фигуру, затем клетку назначения. Подсветка показывает разрешённые ходы. Поддерживаются рокировка, взятие на проходе и превращение пешки.' },
     { title: 'Режимы', content: 'Играйте против компьютера, вдвоём на одном устройстве или тренируйтесь с подсказками. Сложность меняет глубину поиска компьютера.' },
@@ -443,6 +465,28 @@ export const GAME_INSTRUCTIONS: GameInstructionsMap = {
 } as const;
 
 export const GAME_INSTRUCTIONS_EN: GameInstructionsMap = {
+  [GameKey.ChessOpenings]: [
+    {
+      title: 'The Idea',
+      content:
+        'A trainer for 50 popular gambits and openings. Pick a line from the list or tap “Random unmastered”.',
+    },
+    {
+      title: 'Study',
+      content:
+        'Step through the line move by move. Every opening has its main idea and every move a short explanation.',
+    },
+    {
+      title: 'Training',
+      content:
+        'You play the side that chooses the opening: White for White gambits, Black for defences. The opponent answers with book moves. Wrong moves are rejected. A hint shows the whole move — which piece and where to; after two mistakes it appears on its own. Every line ends with your move and an outcome explaining what the opening achieved.',
+    },
+    {
+      title: 'Progress',
+      content:
+        'Play a line with no mistakes and no hints to mark the opening as mastered. Progress is saved on this device.',
+    },
+  ],
   [GameKey.Chess]: [
     { title: 'Moves', content: 'Select a piece and then a destination. Highlighted squares show legal moves. Castling, en passant and promotion are supported.' },
     { title: 'Modes', content: 'Play the computer, play locally with a friend, or train with hints. Difficulty changes the computer search depth.' },

@@ -8,6 +8,7 @@
 - Анимации: `motion` v12 (импорт из `motion/react`), иконки: `lucide-react`, конфетти: `canvas-confetti`
 - Роутинг: `react-router` v7 (data router, `createBrowserRouter`)
 - `npm run dev` — dev-сервер на порту 3333; `npm run lint` — eslint + tsc --noEmit; `npm run lint:fix`
+- `npm run test:chess` — движок шахмат (perft) + легальность всех линий тренажёра дебютов (`scripts/testChessOpenings.cjs`). После правки `ChessOpeningsGame/content.ts` — запускать обязательно
 - База URL — `/party-games/` (vite.config.ts), в роутере учтена через `basename`
 
 ## Структура (FSD-подобная)
@@ -19,7 +20,7 @@ src/
   widget/     — main-menu, setup, settings
   features/   — game-settings, role-distribution, taboo-pass, word-stats
   entities/   — game (registry, types, instructions, GameSettingsContext), player
-  games/      — 21 игра, по папке на игру
+  games/      — 23 игры, по папке на игру
   shared/     — components, helpers, hooks, i18n, services, theme, types
   debug/      — инструменты балансировки (bunkerBalance)
 ```
@@ -77,4 +78,4 @@ src/
 6. Lazy-импорт + запись в `GAME_COMPONENTS` в `GamePlayRoute.tsx`
 7. Персистенция партии через `usePersistedState` (см. conventions.md), контент через пул-хелперы
 
-_Ревизия: 2026-11-01_
+_Ревизия: 2026-12-17_

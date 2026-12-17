@@ -1,0 +1,16 @@
+/* Дополнения к ChessGame.css для тренажёра дебютов */
+.opening-wrong {
+  box-shadow:
+    inset 0 0 0 4px #ff2e4d,
+    inset 0 0 24px rgba(255, 46, 77, 0.55);
+}
+
+/* Куда ходить по подсказке: метка поверх клетки (пульс — утилита animate-beacon) */
+.opening-hint-target {
+  z-index: 2;
+  background: rgba(103, 232, 249, 0.85);
+  box-shadow:
+    0 0 0 4px rgba(103, 232, 249, 0.35),
+    0 0 18px rgba(34, 211, 238, 0.8);
+  pointer-events: none;
+}

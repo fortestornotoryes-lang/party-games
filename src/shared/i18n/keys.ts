@@ -27,4 +27,5 @@ export const NS = {
   TWO_TRUTHS: 'two_truths',
   WHO_AMONG_US: 'who_among_us',
   CHESS: 'chess',
+  CHESS_OPENINGS: 'chess_openings',
 } as const;
